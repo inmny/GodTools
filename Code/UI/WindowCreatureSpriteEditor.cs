@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using GodTools.Libraries;
 using GodTools.UI.Prefabs;
 using HarmonyLib;
 using NeoModLoader.api.attributes;
@@ -43,14 +44,14 @@ public class WindowCreatureSpriteEditor : AutoLayoutWindow<WindowCreatureSpriteE
         SimpleButton head_right = Instantiate(SimpleButton.Prefab);
         head_left.Setup(() => { UpdateActorHead(actor.cached_sprite_head, -1); },
                         SpriteTextureLoader.getSprite("ui/icons/iconArrowBack"), pSize: new Vector2(32, 32),
-                        pTipType: "tip",
+                        pTipType: Tooltips.TextTooltip,
                         pTipData: new TooltipData
                         {
                             tip_name = "前一个头型"
                         });
         head_right.Setup(() => { UpdateActorHead(actor.cached_sprite_head, 1); },
                          SpriteTextureLoader.getSprite("ui/icons/iconArrowBack"), pSize: new Vector2(32, 32),
-                         pTipType: "tip",
+                         pTipType: Tooltips.TextTooltip,
                          pTipData: new TooltipData
                          {
                              tip_name = "后一个头型"
@@ -75,14 +76,14 @@ public class WindowCreatureSpriteEditor : AutoLayoutWindow<WindowCreatureSpriteE
         SimpleButton main_right = Instantiate(SimpleButton.Prefab);
         main_left.Setup(() => { UpdateActorMain(actor._last_main_sprite, -1); },
                         SpriteTextureLoader.getSprite("ui/icons/iconArrowBack"), pSize: new Vector2(32, 32),
-                        pTipType: "tip",
+                        pTipType: Tooltips.TextTooltip,
                         pTipData: new TooltipData
                         {
                             tip_name = "前一个身型"
                         });
         main_right.Setup([Hotfixable]() => { UpdateActorMain(actor._last_main_sprite, 1); },
                          SpriteTextureLoader.getSprite("ui/icons/iconArrowBack"), pSize: new Vector2(32, 32),
-                         pTipType: "tip",
+                         pTipType: Tooltips.TextTooltip,
                          pTipData: new TooltipData
                          {
                              tip_name = "后一个身型"

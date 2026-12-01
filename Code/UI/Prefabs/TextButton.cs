@@ -49,6 +49,7 @@ public class TextButton : APrefab<TextButton>
         Prefab.button = Prefab.GetComponent<Button>();
         Prefab.text = Prefab.GetComponent<Text>();
         Prefab.localizedText = Prefab.GetComponent<LocalizedText>();
+        Prefab.localizedText.autoField = false;
     }
 
     [SerializeField]

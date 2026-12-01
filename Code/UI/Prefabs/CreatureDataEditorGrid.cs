@@ -22,7 +22,11 @@ public class CreatureDataEditorGrid : APrefab<CreatureDataEditorGrid>
     public string TitleKey
     {
         get => titleLocalizedText.key;
-        set => titleLocalizedText.setKeyAndUpdate(value);
+        set
+        {
+            titleLocalizedText.autoField = true;
+            titleLocalizedText.setKeyAndUpdate(value);
+        }
     }
     private static Dictionary<Type, GameObject> _prefabs = new();
 
@@ -43,7 +47,7 @@ public class CreatureDataEditorGrid : APrefab<CreatureDataEditorGrid>
 
         var title = new GameObject("Title", typeof(Text), typeof(LocalizedText), typeof(ContentSizeFitter));
         title.transform.SetParent(obj.transform);
-        title.GetComponent<LocalizedText>().autoField = true;
+        title.GetComponent<LocalizedText>().autoField = false;
         title.GetComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
         var text = title.GetComponent<Text>();
         GeneralTools.text_basic_setting(text);

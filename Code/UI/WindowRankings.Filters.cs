@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Linq;
 using System.Text;
 using GodTools.Features.Rankings;
+using GodTools.Libraries;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -664,8 +665,8 @@ public partial class WindowRankings
                     bool duplicate = HasName(name);
                     confirm.interactable = name.Length > 0 && !duplicate;
                     var tip = confirm.GetComponent<TipButton>();
-                    tip.setHoverAction(() => Tooltip.show(confirm.gameObject, "normal",
-                        new TooltipData { tip_name = L(duplicate ? "preset_duplicate" : "confirm_preset_rename") }), false);
+                    tip.setHoverAction(() => Tooltips.ShowText(confirm.gameObject,
+                        L(duplicate ? "preset_duplicate" : "confirm_preset_rename")), false);
                 }
 
                 bool HasName(string name) => RankingStore.Presets.Any(other =>

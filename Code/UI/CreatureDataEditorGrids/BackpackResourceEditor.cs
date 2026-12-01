@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using GodTools.Libraries;
 using GodTools.UI.Prefabs;
 using GodTools.Utils;
 using NeoModLoader.General;
@@ -287,11 +288,8 @@ internal sealed class BackpackResourceEditor : CreatureDataEditorGrid
         cell.Count.resizeTextMinSize = 5;
         cell.Count.resizeTextMaxSize = 8;
         cell.Button.gameObject.AddComponent<ScrollableButton>()._scroll_wheel_only = true;
-        Hint(cell.Button, () => new TooltipData
-        {
-            tip_name = cell.Label,
-            tip_description = string.Format(L("count"), Target?.inventory.getResource(cell.ID) ?? 0)
-        });
+        Hint(cell.Button, () => cell.Label,
+            () => string.Format(L("count"), Target?.inventory.getResource(cell.ID) ?? 0));
         return cell;
     }
 
@@ -390,14 +388,14 @@ internal sealed class BackpackResourceEditor : CreatureDataEditorGrid
             text.rectTransform.offsetMax = new Vector2(-1, 0);
         }
         button.onClick.AddListener(() => action());
-        if (hint != null) Hint(button, () => new TooltipData { tip_name = hint });
+        if (hint != null) Hint(button, () => hint);
         return button;
     }
 
-    private static void Hint(Button button, Func<TooltipData> read)
+    private static void Hint(Button button, Func<string> title, Func<string> description = null)
     {
         var tip = button.gameObject.AddComponent<TipButton>();
         tip.showOnClick = false;
-        tip.setHoverAction(() => Tooltip.show(button.gameObject, "normal", read()), false);
+        tip.setHoverAction(() => Tooltips.ShowText(button.gameObject, title(), description?.Invoke()), false);
     }
 }

@@ -31,7 +31,9 @@ public class TitledGrid : APrefab<TitledGrid>
     {
         Init();
         SetSize(new Vector2(width, 0));
-        Title.GetComponent<LocalizedText>().setKeyAndUpdate(title_key);
+        var localizedText = Title.GetComponent<LocalizedText>();
+        localizedText.autoField = true;
+        localizedText.setKeyAndUpdate(title_key);
 
         Grid.spacing = spacing;
         Grid.cellSize = cell_size;
@@ -65,7 +67,7 @@ public class TitledGrid : APrefab<TitledGrid>
 
         var title = new GameObject(nameof(Title), typeof(Text), typeof(LocalizedText));
         title.transform.SetParent(obj.transform);
-        title.GetComponent<LocalizedText>().autoField = true;
+        title.GetComponent<LocalizedText>().autoField = false;
         var text = title.GetComponent<Text>();
         GeneralTools.text_basic_setting(text);
 

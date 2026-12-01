@@ -16,8 +16,8 @@ item_from,锻造地,Forging Place
 item_year,锻造年份,Forging Year
 item_material,材质,Material
 item_modifier,词缀,Modifier
-WORLD,世界,World
-ACTOR,生物,Creature
+inmny_godtools_tab_world,世界,World
+inmny_godtools_tab_actor,生物,Creature
 BUILDING,建筑,Building
 CITY,城市,City
 KINGDOM,国家,Kingdom
@@ -25,14 +25,14 @@ CULTURE,文化,Culture
 CLAN,氏族,Clan
 TILE,地块,Tile
 OTHERS,其他,Others
-DEBUG,调试,Debug
-RemoveScar,去除圣痕,Remove Scar
-inmny.godtools.place_saved_actor,独立放置生物,Place creature independently
-inmny.godtools.place_saved_actor description,点击地图独立放置保存时的角色副本。,Click the map to place an independent copy of the saved creature.
-inmny.godtools.place_saved_actor_in_top,放置旧战力记录中的生物,Place creature from a legacy power record
-inmny.godtools.place_saved_actor_in_top description,点击地图放置旧战力记录中的角色。,Click the map to place the creature from this record.
-inmny.godtools.place_saved_actor_in_village,放入村庄,Place in village
-inmny.godtools.place_saved_actor_in_village description,点击当前地图的村庄陆地放置角色并加入该村庄。,Click land inside a village to place the creature and join it to that village.
+inmny_godtools_tab_debug,调试,Debug
+button_remove_scar,去除圣痕,Remove Scar
+inmny_godtools_place_saved_actor,独立放置生物,Place creature independently
+inmny_godtools_place_saved_actor_description,点击地图独立放置保存时的角色副本。,Click the map to place an independent copy of the saved creature.
+inmny_godtools_place_saved_actor_in_top,放置旧战力记录中的生物,Place creature from a legacy power record
+inmny_godtools_place_saved_actor_in_top_description,点击地图放置旧战力记录中的角色。,Click the map to place the creature from this record.
+inmny_godtools_place_saved_actor_in_village,放入村庄,Place in village
+inmny_godtools_place_saved_actor_in_village_description,点击当前地图的村庄陆地放置角色并加入该村庄。,Click land inside a village to place the creature and join it to that village.
 inmny.godtools.creature_placement.village_invalid,请点击仍存在的村庄内的陆地。,Choose a land tile within an active village.
 inmny.godtools.ui.create_sub_world,创建亚空间,Create Sub World
 inmny.godtools.ui.sub_world_size,亚空间大小,Sub World Size
@@ -102,6 +102,7 @@ inmny.godtools.ui.to_bottom,至底,Goto Bottom
 inmny.godtools.ui.jump_to,跳转至,Jump to
 inmny.godtools.ui.jump_to_year,跳转至(年),Jump to Year
 inmny.godtools.ui.data_editor.backpack,背包资源,Backpack resources
+button_inmny_godtools_ui_data_editor_backpack,背包资源,Backpack resources
 inmny.godtools.ui.data_editor.backpack.carried,已携带,Carried
 inmny.godtools.ui.data_editor.backpack.all,全部,All
 inmny.godtools.ui.data_editor.backpack.search,资源名或 ID,Resource or ID
@@ -312,18 +313,18 @@ inmny.godtools.ui.world_script.choice.field.happiness,幸福度,Happiness
 inmny.godtools.ui.world_script.choice.field.stamina,耐力,Stamina
 inmny.godtools.ui.world_script.choice.field.mana,法力,Mana
 inmny.godtools.ui.world_script.choice.field.kills,击杀数,Kills
-inmny.godtools.debug,DEBUG窗口,Debug Window
-inmny.godtools.console,控制台,Console
-inmny.godtools.debug_info,详细信息,Detailed Debug Info
-inmny.godtools.benchmark,性能测试,Benchmark
+inmny_godtools_debug,DEBUG窗口,Debug Window
+inmny_godtools_console,控制台,Console
+inmny_godtools_debug_info,详细信息,Detailed Debug Info
+inmny_godtools_benchmark,性能测试,Benchmark
 inmny.godtools.WindowSubWorldCreator,创建亚空间,Create Sub World
-WindowCreatureDataEditor,生物数据修改,Creature Data Editor
+window_creature_data_editor,生物数据修改,Creature Data Editor
 WindowCreatureDataEditor Title,生物数据修改,Creature Data Editor
-WindowCreatureDataEditor Description,<color=yellow>警告！可能会导致bug</color>\n<color=red>谨慎使用</color>,Creature Data Editor
-WindowCreatureSpriteEditor,生物贴图修改,Creature Sprite Editor
-WindowCreatureSearch,生物搜索,Creature Search
+window_creature_data_editor_description,<color=yellow>警告！可能会导致bug</color>\n<color=red>谨慎使用</color>,Creature Data Editor
+window_creature_sprite_editor,生物贴图修改,Creature Sprite Editor
+window_creature_search,生物搜索,Creature Search
 WindowCreatureSavedList Title,保存的生物,Saved Creatures
-WindowCreatureSavedList,保存的生物,Saved Creatures
+window_creature_saved_list,保存的生物,Saved Creatures
 inmny.godtools.saved_creatures.search,搜索姓名、种族、归属,Name / species / origin
 inmny.godtools.saved_creatures.clear,清空搜索,Clear search
 inmny.godtools.saved_creatures.only_favorites,切换只看收藏,Toggle favorites only
@@ -344,11 +345,11 @@ inmny.godtools.saved_creatures.unfavorite,取消收藏,Remove from favorites
 inmny.godtools.saved_creatures.delete,删除保存记录,Delete saved record
 inmny.godtools.saved_creatures.confirm_delete,再点一次确认删除,Click again to delete
 inmny.godtools.saved_creatures.save_error,无法写入生物存档，请重试。,Could not write the saved creatures file. Try again.
-WindowCreatureTitleEditor,称号编辑器,Title Editor
-WindowPrinterEditor,打印蚁编辑器,Printer Editor
-WindowDetailedHistory,详细历史信息,Detailed History
+window_creature_title_editor,称号编辑器,Title Editor
+window_printer_editor,打印蚁编辑器,Printer Editor
+window_detailed_history,详细历史信息,Detailed History
 WindowDetailedHistory Title,详细历史信息,Detailed History
-WindowWorldScript,世界脚本,World Script
+window_world_script,世界脚本,World Script
 WindowWorldScript Title,世界脚本,World Script
 GodTools.General,通用,General
 GodTools.General.AgeLightChangeSpeed,纪元光线变化速度,Age Light Change Speed
@@ -367,7 +368,7 @@ GodTools.General.HideMoveDestinationEffect,隐藏移动目的地动画,Hide Move
 GodTools.General.HideMoveDestinationEffect Description,隐藏右键命令选中单位移动时目的地的动画,Hide the destination effect when ordering selected units to move
 GodTools.General.DisableCameraShake,禁止镜头晃动,Disable Camera Shake
 GodTools.General.DisableCameraShake Description,禁止原版及所有模组触发的镜头晃动，并立即停止正在进行的晃动,Disable camera shake from the base game and all mods; stop any shake already in progress
-WindowSocializeTopicEditor,社交话题图标,Social Topic Icon
+window_socialize_topic_editor,社交话题图标,Social Topic Icon
 WindowSocializeTopicEditor Title,社交话题图标,Social Topic Icon
 gt_socialize_topic_drop,套用话题图标,Apply Topic Icon
 gt_socialize_topic_drop_description,将已选择的社交话题图标套用到目标生物,Apply the selected social topic icon to the target actor
@@ -1087,7 +1088,7 @@ inmny.godtools.ranking.cities,覆盖村庄,Villages
 inmny.godtools.ranking.year,世界年份,World year
 inmny.godtools.WindowRankings,天榜,World Rankings
 inmny.godtools.WindowRankings Title,天榜,World Rankings
-WindowRankings,天榜,World Rankings
+window_rankings,天榜,World Rankings
 WindowRankings Title,天榜,World Rankings
 inmny.godtools.ranking.modifiers,装备词条,Equipment modifiers
 inmny.godtools.ranking.culture_traits,文化特质,Culture traits

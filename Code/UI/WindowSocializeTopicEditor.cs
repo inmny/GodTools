@@ -34,7 +34,10 @@ public class WindowSocializeTopicEditor : AutoLayoutWindow<WindowSocializeTopicE
         // AMod 的推荐表情排在第一格；未安装 AMod 时可照常选用原版图标。
         var sweatingSoybean = SpriteTextureLoader.getSprite("inmny/amod/icons/socialize/sweating_soybean");
         if (sweatingSoybean != null)
-            AddTopic(sweatingSoybean, LocalizedTextManager.getText("trait_inmny.amod.SweatingSoybean"));
+        {
+            const string key = "trait_inmny.amod.SweatingSoybean";
+            AddTopic(sweatingSoybean, LocalizedTextManager.stringExists(key) ? key : sweatingSoybean.name);
+        }
         foreach (var icon in Resources.LoadAll<Sprite>("ui/icons"))
             AddTopic(icon, icon.name);
 

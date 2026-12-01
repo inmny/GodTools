@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using GodTools.Libraries;
 using GodTools.UI.Prefabs;
 using GodTools.Utils;
 using NeoModLoader.General.UI.Prefabs;
@@ -210,10 +211,7 @@ public partial class WindowWorldScript
     private static void SetTooltip(TipButton tip, string title)
     {
         tip.showOnClick = false;
-        tip.setHoverAction(() => Tooltip.show(tip.gameObject, "normal", new TooltipData
-        {
-            tip_name = title
-        }), false);
+        tip.setHoverAction(() => Tooltips.ShowText(tip.gameObject, title), false);
     }
 
     private static void TabAt(Transform parent, string title, float width, string icon, bool selected, Action click)

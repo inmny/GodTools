@@ -38,6 +38,7 @@ public class RawLocalizedText : APrefab<RawLocalizedText>
 
     public void Setup(string text_key, Color color = default, TextAnchor alignment = TextAnchor.UpperLeft)
     {
+        LocalizedText.autoField = true;
         LocalizedText.setKeyAndUpdate(text_key);
         if (color != default) Text.color = color;
 
@@ -48,6 +49,7 @@ public class RawLocalizedText : APrefab<RawLocalizedText>
     {
         var obj = new GameObject(nameof(RawText), typeof(Text), typeof(LocalizedText));
         obj.transform.SetParent(Main.prefabs);
+        obj.GetComponent<LocalizedText>().autoField = false;
         var text = obj.GetComponent<Text>();
         text.color = Color.white;
         text.font = LocalizedTextManager.current_font;

@@ -1,4 +1,5 @@
 using GodTools.Features;
+using GodTools.Libraries;
 using NeoModLoader.General;
 using NeoModLoader.General.UI.Prefabs;
 using UnityEngine;
@@ -34,9 +35,10 @@ public class SavedActorDataCard : APrefab<SavedActorDataCard>
         Button.onClick.AddListener(place);
         Button.interactable = CreatureSavedList.CanPlace(packet);
 
-        SetCommand(_placeButton, place, Icon("iconShovelPlus"), LM.Get("inmny.godtools.place_saved_actor"));
+        SetCommand(_placeButton, place, Icon("iconShovelPlus"), LM.Get(GodPowers.place_saved_actor.getLocaleID()));
         _placeButton.Button.interactable = Button.interactable;
-        SetCommand(VillageButton, placeInVillage, Icon("iconCitySelect"), LM.Get("inmny.godtools.place_saved_actor_in_village"));
+        SetCommand(VillageButton, placeInVillage, Icon("iconCitySelect"),
+            LM.Get(GodPowers.place_saved_actor_in_village.getLocaleID()));
         VillageButton.Button.interactable = CreatureSavedList.CanPlaceInVillage(packet);
         SetCommand(FavoriteButton, favorite, Icon("iconFavoriteStar"), L(packet.Favorite ? "unfavorite" : "favorite"));
         FavoriteButton.Icon.color = packet.Favorite ? Color.white : new Color(0.65f, 0.65f, 0.65f, 0.64f);
@@ -47,7 +49,7 @@ public class SavedActorDataCard : APrefab<SavedActorDataCard>
 
     private static void SetCommand(SimpleButton button, UnityAction action, Sprite icon, string hint)
     {
-        button.Setup(action, icon, pSize: new Vector2(20, 20), pTipType: "tip",
+        button.Setup(action, icon, pSize: new Vector2(20, 20), pTipType: Tooltips.TextTooltip,
             pTipData: new TooltipData { tip_name = hint });
         button.Background.sprite = ControlSurface();
     }

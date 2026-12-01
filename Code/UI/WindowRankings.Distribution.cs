@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using GodTools.Features.Rankings;
+using GodTools.Libraries;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -135,7 +136,7 @@ public partial class WindowRankings
             var tip = target.gameObject.AddComponent<TipButton>();
             tip.showOnClick = false;
             string detail = $"{bar.Label} · {bar.Count} ({bar.Count / (double)count:P1})";
-            tip.setHoverAction(() => Tooltip.show(tip.gameObject, "normal", new TooltipData { tip_name = detail }), false);
+            tip.setHoverAction(() => Tooltips.ShowText(tip.gameObject, detail), false);
             ChartText(bar.Label, y, width: DistributionContentWidth - 32, fontSize: 9);
             ChartText(bar.Count.ToString(), y, x: DistributionWidth - DistributionInset - 31, width: 31,
                 align: TextAnchor.MiddleRight, fontSize: 9);

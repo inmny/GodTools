@@ -30,7 +30,9 @@ public class SingleRowGrid : APrefab<SingleRowGrid>
     {
         Init();
         SetSize(size);
-        Title.GetComponent<LocalizedText>().setKeyAndUpdate(title_key);
+        var localizedText = Title.GetComponent<LocalizedText>();
+        localizedText.autoField = true;
+        localizedText.setKeyAndUpdate(title_key);
         Grid.GetComponent<GridLayoutGroup>().cellSize = cellsize;
     }
 
@@ -48,8 +50,7 @@ public class SingleRowGrid : APrefab<SingleRowGrid>
         var text = title.GetComponent<Text>();
         GeneralTools.text_basic_setting(text);
         text.color = new Color(1, 0.607f, 0.11f, 0.18f);
-        var localized_text = title.GetComponent<LocalizedText>();
-        localized_text.autoField = true;
+        title.GetComponent<LocalizedText>().autoField = false;
 
         var grid = new GameObject(nameof(Grid), typeof(GridLayoutGroup), typeof(FlexibleOneRowGrid));
         grid.transform.SetParent(obj.transform);

@@ -850,7 +850,7 @@ public partial class WindowRankings : AbstractWideWindow<WindowRankings>
             else if (line.Portrait.gameObject.activeSelf && line.Banner?.gameObject.activeSelf == true && _source.MetaPortrait?.Invoke(line.Entry.Key) != null)
                 line.Banner.showTooltip();
             else
-                Tooltip.show(tip.gameObject, "normal", new TooltipData { tip_name = line.Entry.Name });
+                Tooltips.ShowText(tip.gameObject, line.Entry.Name);
         }, false);
         line.Inspect.gameObject.AddComponent<ScrollableButton>()._scroll_wheel_only = true;
         line.Locate = Button(line.Root, "⌖", 22, () =>
@@ -862,15 +862,12 @@ public partial class WindowRankings : AbstractWideWindow<WindowRankings>
             Icon("iconShovelPlus"));
         var placeTip = line.Place.gameObject.AddComponent<TipButton>();
         placeTip.showOnClick = false;
-        placeTip.setHoverAction(() => Tooltip.show(placeTip.gameObject, "normal",
-            new TooltipData
-            {
-                tip_name = !line.Place.interactable ? CreatureStatus(line.Creature) :
-                    line.Creature != null ? LM.Get("inmny.godtools.place_saved_actor") : L("place")
-            }), false);
+        placeTip.setHoverAction(() => Tooltips.ShowText(placeTip.gameObject,
+            !line.Place.interactable ? CreatureStatus(line.Creature) :
+            line.Creature != null ? LM.Get(GodPowers.place_saved_actor.getLocaleID()) : L("place")), false);
         line.PlaceInVillage = Button(line.Root, "RankingPlaceInVillage", 22,
             () => WindowCreatureSavedList.PlaceSnapshot(line.Creature, inVillage: true), Icon("iconCitySelect"),
-            hint: LM.Get("inmny.godtools.place_saved_actor_in_village"));
+            hint: LM.Get(GodPowers.place_saved_actor_in_village.getLocaleID()));
         return line;
     }
 
@@ -1083,8 +1080,7 @@ public partial class WindowRankings : AbstractWideWindow<WindowRankings>
     {
         var tip = target.AddComponent<TipButton>();
         tip.showOnClick = false;
-        tip.setHoverAction(() => Tooltip.show(tip.gameObject, "normal",
-            new TooltipData { tip_name = hint, tip_description = description }), false);
+        tip.setHoverAction(() => Tooltips.ShowText(tip.gameObject, hint, description), false);
     }
 
     private static Image IconImage(Transform parent, float x, Sprite sprite)

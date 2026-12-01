@@ -1,4 +1,5 @@
 using System;
+using GodTools.Libraries;
 using GodTools.UI.Prefabs;
 using NeoModLoader.General;
 using NeoModLoader.General.UI.Prefabs;
@@ -83,8 +84,7 @@ internal static class WorldToolControls
         if (!string.IsNullOrEmpty(hint))
         {
             button.TipButton.enabled = true;
-            button.TipButton.setHoverAction(() => Tooltip.show(button.gameObject, "normal",
-                new TooltipData { tip_name = hint }), false);
+            button.TipButton.setHoverAction(() => Tooltips.ShowText(button.gameObject, hint), false);
         }
         Place((RectTransform)button.transform, x, y, width, height);
         return button;

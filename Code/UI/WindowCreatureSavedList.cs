@@ -102,8 +102,8 @@ public class WindowCreatureSavedList : AbstractWideWindow<WindowCreatureSavedLis
             _ascending = !_ascending;
             Refresh(resetScroll: true);
         });
-        _direction.TipButton.setHoverAction(() => Tooltip.show(_direction.gameObject, "normal",
-            new TooltipData { tip_name = L(_ascending ? "ascending" : "descending") }), false);
+        _direction.TipButton.setHoverAction(() => Tooltips.ShowText(_direction.gameObject,
+            L(_ascending ? "ascending" : "descending")), false);
         _directionLabel = Label(_direction.transform, "DirectionLabel", "", 0, 0, 19, 20, 10, Muted,
             TextAnchor.MiddleCenter);
 
@@ -275,7 +275,7 @@ public class WindowCreatureSavedList : AbstractWideWindow<WindowCreatureSavedLis
         if (inVillage)
         {
             if (World.world.selected_power != GodPowers.place_saved_actor_in_village) _villagePowerButton.clickActivePower();
-            WorldTip.showNowTop("inmny.godtools.place_saved_actor_in_village description", true);
+            WorldTip.showNowTop(GodPowers.place_saved_actor_in_village.getDescriptionID(), true);
         }
         else if (World.world.selected_power != GodPowers.place_saved_actor) _powerButton.clickActivePower();
     }
@@ -318,7 +318,8 @@ public class WindowCreatureSavedList : AbstractWideWindow<WindowCreatureSavedLis
         var button = SimpleButton.Instantiate(parent);
         button.name = name;
         button.Setup(() => action(), icon, pSize: new Vector2(width, 20),
-            pTipType: string.IsNullOrEmpty(hint) ? null : "tip", pTipData: new TooltipData { tip_name = hint });
+            pTipType: string.IsNullOrEmpty(hint) ? null : Tooltips.TextTooltip,
+            pTipData: new TooltipData { tip_name = hint });
         button.Icon.enabled = icon != null;
         button.Background.sprite = ControlSurface();
         Position((RectTransform)button.transform, x, y, width, 20);

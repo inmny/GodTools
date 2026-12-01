@@ -129,7 +129,8 @@ internal class MyTab : IManager
     private static void ConstructTabContainer(TabButtonType type, Sprite icon)
     {
         powers_tab.AddPowerButton("Controller",
-            PowerButtonCreator.CreateSimpleButton(type.ToString(), () => { SwitchTab(type); },
+            PowerButtonCreator.CreateSimpleButton($"inmny_godtools_tab_{type.ToString().ToLowerInvariant()}",
+                () => { SwitchTab(type); },
                 icon));
         var group = new GameObject(type.ToString(), typeof(GridLayoutGroup), typeof(ContentSizeFitter))
             .GetComponent<RectTransform>();

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using GodTools.Libraries;
 using GodTools.Utils;
 using NCMS.Utils;
 using UnityEngine;
@@ -104,7 +105,7 @@ internal class NewItemButton : MonoBehaviour
         });
         button.OnHover(() =>
         {
-            Tooltip.show(gameObject, "normal", new TooltipData { tip_name = slot.type.ToString() });
+            Tooltips.ShowText(gameObject, LocalizedTextManager.getText(slot.type.ToString()));
         });
     }
 
