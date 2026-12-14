@@ -36,9 +36,11 @@ internal sealed class RankingDataset
     internal List<RankingRow> Rows;
     internal DateTime RefreshedAt;
     internal double WorldTime;
+    internal bool IsCurrent => WorldTime == World.world.getCurWorldTime();
 
     internal bool Covers(RankingRegistry.Source source, IEnumerable<string> keys) =>
-        Source == source && keys.All(key => Fields.TryGetValue(key, out var field) && source.Fields.GetValueOrDefault(key) == field);
+        Source == source && IsCurrent &&
+        keys.All(key => Fields.TryGetValue(key, out var field) && source.Fields.GetValueOrDefault(key) == field);
 
     internal double? OrderOf(string field, string key)
     {

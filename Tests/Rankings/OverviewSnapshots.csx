@@ -209,6 +209,27 @@ heavenLabel = "Heaven, first grade";
 Click(RingPreset);
 Check(sourceReads == previousReads && ringReads == previousRingReads && Chart().Contains("5"),
     "A card opens the same captured values in its table and chart.");
+ringBoost = 2;
+rows[2].Ring = 8;
+World.world.map_stats.world_time += 1;
+await Open();
+Check(sourceReads == previousReads + 1 && ringReads == previousRingReads + rows.Length &&
+    Rank("青金") == "#1" && Chart().Contains("6"),
+    "Reopening the table after world time advances refreshes its source and chart once.");
+Click("榜单总览");
+Check(sourceReads == previousReads + 2 && Card(RingPreset).Contains("#1  青金") && Card(RingPreset).Contains("6"),
+    "Returning to the overview refreshes the other stale presets in one pass.");
+previousReads = sourceReads;
+previousRingReads = ringReads;
+ringBoost = 3;
+World.world.map_stats.world_time += 1;
+await Open();
+Check(sourceReads == previousReads + 1 && ringReads == previousRingReads + rows.Length && unusedReads == 0 &&
+    Card(RingPreset).Contains("7"), "Reopening the overview refreshes stale favorites once per source.");
+previousReads = sourceReads;
+previousRingReads = ringReads;
+Click(RingPreset);
+Check(sourceReads == previousReads && Chart().Contains("7"), "The refreshed card opens its current sample.");
 Click("榜单总览");
 Check(Details(GradePreset).description_2.text.Contains(heavenLabel),
     "A cached preset label can change without rereading the source.");
@@ -251,12 +272,16 @@ Check(ringPreset.Value<int>("PreviewCount") == 4 &&
 ((JObject)data["Previews"][preset.Value<string>("ID")]).Remove("Complete");
 File.WriteAllText(sidecar, data.ToString());
 
-var oldMap = World.world.map_stats;
-SaveManager.setCurrentPathAndId(folder, -1);
-World.world.save_manager.loadWorld(folder);
-for (int frame = 0; frame < 900 && (SmoothLoader.isLoading() || oldMap == World.world.map_stats); frame++) await Game.NextFrame();
-Check(!SmoothLoader.isLoading() && oldMap != World.world.map_stats, "The isolated world reloaded.");
-await Open();
+async System.Threading.Tasks.Task Reload()
+{
+    var oldMap = World.world.map_stats;
+    SaveManager.setCurrentPathAndId(folder, -1);
+    World.world.save_manager.loadWorld(folder);
+    for (int frame = 0; frame < 900 && (SmoothLoader.isLoading() || oldMap == World.world.map_stats); frame++) await Game.NextFrame();
+    Check(!SmoothLoader.isLoading() && oldMap != World.world.map_stats, "The isolated world reloaded.");
+    await Open();
+}
+await Reload();
 Check(sourceReads == previousReads && ringReads == previousRingReads && Card(GradePreset).Any(text => text.Contains(heavenLabel)),
     "Opening the overview after reloading a world uses saved summaries and does not query the sources.");
 Check(CountInput(GradePreset).text == "3" && CountInput(RingPreset).text == "4",
@@ -266,4 +291,11 @@ Check(sourceReads == previousReads + 1 && CountInput(GradePreset).text == "4" &&
     "Expanding a legacy three-entry preview fills the cache only for that card.");
 Click(GradePreset);
 Check(sourceReads == previousReads + 1 && Chart().Contains("样本 3"), "Opening that card reuses the rebuilt result.");
+previousReads = sourceReads;
+ringBoost = 4;
+((JObject)data["Previews"][ringPreset.Value<string>("ID")]).Remove("WorldTime");
+File.WriteAllText(sidecar, data.ToString());
+await Reload();
+Check(sourceReads == previousReads + 1 && Card(RingPreset).Contains("12") && unusedReads == 0,
+    "A saved preview without a world time is refreshed when its source is available.");
 return new { sourceReads, ringReads, unusedReads, shot, presetShot, tooltipShot, saved = folder };

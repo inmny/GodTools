@@ -989,6 +989,11 @@ public partial class WindowRankings : AbstractWideWindow<WindowRankings>
     private void Go(Page page)
     {
         _notice = null;
+        if (page == Page.Table && _view?.Snapshot?.Data.IsCurrent == false)
+        {
+            Refresh();
+            return;
+        }
         if (page == Page.Overview) EnsureFeatured();
         Enter(page);
     }

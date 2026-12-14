@@ -118,7 +118,6 @@ public partial class WindowRankings
         var board = RankingRegistry.GetBoard(preset.BoardID);
         var source = board == null ? null : RankingRegistry.GetSource(board.SourceID);
         bool available = source != null && (board.Available?.Invoke() ?? true);
-        var snapshot = available ? FeaturedSnapshot(preset) : null;
         var preview = RankingStore.Previews.GetValueOrDefault(preset.ID);
         int leaders = Math.Min(limit, preview?.Leaders.Count ?? 0);
         int rowsShown = Math.Max(1, leaders);
@@ -136,7 +135,7 @@ public partial class WindowRankings
             button.onClick.AddListener(() =>
             {
                 BindBoard(board);
-                UsePreset(preset, snapshot);
+                UsePreset(preset, FeaturedSnapshot(preset));
             });
 
         var heading = CardLine("RankingFeaturedHeader", 2, 20);

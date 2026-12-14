@@ -55,19 +55,21 @@ internal sealed class RankingPreview
     internal const int MaxLeaderCount = 50;
 
     public DateTime RefreshedAt;
+    public double? WorldTime;
     public List<RankingRow> Leaders;
     public bool Complete;
 
     internal static int ClampCount(int count) => Math.Clamp(count, 1, MaxLeaderCount);
 
-    internal bool Covers(int count) => Complete || Leaders.Count >= count || Leaders.Count < DefaultLeaderCount;
+    internal bool Covers(int count) => WorldTime == World.world.getCurWorldTime() &&
+        (Complete || Leaders.Count >= count || Leaders.Count < DefaultLeaderCount);
 
     internal static RankingPreview Capture(RankingSnapshot sample)
     {
         var ranked = sample.Visible.Where(row => row.Rank > 0).Take(MaxLeaderCount + 1).ToArray();
         return new RankingPreview
         {
-            RefreshedAt = sample.Data.RefreshedAt,
+            RefreshedAt = sample.Data.RefreshedAt, WorldTime = sample.Data.WorldTime,
             Complete = ranked.Length <= MaxLeaderCount,
             Leaders = ranked.Take(MaxLeaderCount).Select(row =>
             {
