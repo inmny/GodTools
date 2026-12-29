@@ -248,10 +248,14 @@ public partial class WindowRankings : AbstractWideWindow<WindowRankings>
     }
 
     private int _fallbackRevision;
+    private bool _useSavedPreviews;
 
     public override void OnNormalDisable()
     {
         foreach (var line in _pool) line.ReleasePortrait();
+        foreach (var state in _states.Values) state.Snapshot = null;
+        _featured.Clear();
+        _useSavedPreviews = false;
         base.OnNormalDisable();
     }
 
@@ -266,6 +270,7 @@ public partial class WindowRankings : AbstractWideWindow<WindowRankings>
         {
             _map = current;
             _worldIdentity = RankingStore.WorldIdentity;
+            _useSavedPreviews = true;
             _states.Clear();
             _featured.Clear();
             _archive = null;
@@ -275,7 +280,11 @@ public partial class WindowRankings : AbstractWideWindow<WindowRankings>
             _page = Page.Overview;
             ResetSidebarEditors();
         }
-        if (providersChanged) _featured.Clear();
+        if (providersChanged)
+        {
+            _featured.Clear();
+            _useSavedPreviews = false;
+        }
         if (providersChanged && _board != null)
         {
             var replacement = RankingRegistry.GetBoard(_board.ID);
@@ -291,7 +300,8 @@ public partial class WindowRankings : AbstractWideWindow<WindowRankings>
             Go(_page);
             return;
         }
-        Go(_board == null ? Page.Overview : Page.Table);
+        if (_board == null) Go(Page.Overview);
+        else Refresh(reload: true);
     }
 
     private void Select(RankingBoard board)

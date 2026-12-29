@@ -32,9 +32,6 @@
         <Reference Include="DOTween">
             <HintPath>..\..\worldbox_Data\Managed\DOTween.dll</HintPath>
         </Reference>
-        <Reference Include="Friflo.Engine.ECS">
-          <HintPath>Assemblies\Friflo.Engine.ECS.dll</HintPath>
-        </Reference>
         <Reference Include="Ionic.Zlib.CF">
             <HintPath>..\..\worldbox_Data\Managed\Ionic.Zlib.CF.dll</HintPath>
         </Reference>
@@ -152,7 +149,6 @@
     </ItemGroup>
 
         <ItemGroup>
-            <ProjectReference Include="..\Cultiway\Cultiway.csproj"/>
             <ProjectReference Include="..\CustomModT002\CustomModT002.csproj" />
             <ProjectReference Include="..\CustomMod\CustomMod.csproj" />
             <ProjectReference Include="..\CW_Core\Cultivation-Way-Core.csproj"/>

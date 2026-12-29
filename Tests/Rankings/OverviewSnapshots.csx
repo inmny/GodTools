@@ -230,6 +230,23 @@ previousReads = sourceReads;
 previousRingReads = ringReads;
 Click(RingPreset);
 Check(sourceReads == previousReads && Chart().Contains("7"), "The refreshed card opens its current sample.");
+double pausedTime = World.world.getCurWorldTime();
+rows[2].Ring = 1;
+await Open();
+Check(World.world.getCurWorldTime() == pausedTime && sourceReads == previousReads + 1 &&
+    Rank("青金") == "#3" && Chart().Contains("4"), "Reopening a paused table picks up changed source values.");
+Click("榜单总览");
+Check(sourceReads == previousReads + 2 && Card(GradePreset).Contains("#3  青金"),
+    "Other favorites cannot reuse an earlier session's rows at the same world time.");
+rows[2].Ring = 8;
+await Open();
+Check(World.world.getCurWorldTime() == pausedTime && sourceReads == previousReads + 3 &&
+    ringReads == previousRingReads + 3 * rows.Length && unusedReads == 0 && Card(RingPreset).Contains("#1  青金"),
+    "Reopening a paused overview shares one new capture across its favorites.");
+previousReads = sourceReads;
+previousRingReads = ringReads;
+Click(RingPreset);
+Check(sourceReads == previousReads && Rank("青金") == "#1", "Opening the current card reuses its updated ranks.");
 Click("榜单总览");
 Check(Details(GradePreset).description_2.text.Contains(heavenLabel),
     "A cached preset label can change without rereading the source.");

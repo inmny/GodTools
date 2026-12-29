@@ -42,9 +42,8 @@ public partial class WindowRankings
     private void EnsureFeatured(bool reload = false, RankingPreset only = null)
     {
         if (_map == null) return;
-        var views = RankingStore.Presets.Where(preset => preset.Favorite && (only == null || preset == only) &&
-                (reload || (RankingStore.Previews.GetValueOrDefault(preset.ID)?.Covers(preset.PreviewCount) != true &&
-                            FeaturedSnapshot(preset) == null)))
+        var views = RankingStore.Presets.Where(preset => preset.Favorite && (only == null || preset == only))
+            .Where(preset => reload || !HasCurrentPreview(preset))
             .Select(preset => (Preset: preset, Board: RankingRegistry.GetBoard(preset.BoardID)))
             .Where(item => item.Board != null && (item.Board.Available?.Invoke() ?? true))
             .GroupBy(item => item.Board.SourceID);
@@ -70,6 +69,10 @@ public partial class WindowRankings
             catch (Exception exception) { Main.LogWarning($"Could not refresh featured source '{group.Key}': {exception.Message}"); }
         }
     }
+
+    private bool HasCurrentPreview(RankingPreset preset) =>
+        (_useSavedPreviews && RankingStore.Previews.GetValueOrDefault(preset.ID)?.Covers(preset.PreviewCount) == true) ||
+        FeaturedSnapshot(preset) != null;
 
     private RankingSnapshot FeaturedSnapshot(RankingPreset preset)
     {

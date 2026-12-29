@@ -6,10 +6,10 @@ using System.Reflection;
 using Cultiway.Content;
 using Cultiway.Content.Components;
 using Cultiway.Core.Components;
-using Cultiway.Core.SkillLibV3;
-using Cultiway.Core.SkillLibV3.Components;
-using Cultiway.Core.SkillLibV3.Impacts;
-using Cultiway.Core.SkillLibV3.Utils;
+using Cultiway.Core.Skills;
+using Cultiway.Core.Skills.Components;
+using Cultiway.Core.Skills.Impacts;
+using Cultiway.Core.Skills.Utils;
 using Cultiway.Utils.Extension;
 using Friflo.Engine.ECS;
 using GodTools.Features;
@@ -44,7 +44,7 @@ Actor Human(string name)
     actor.data.custom_name = true;
     var extend = actor.GetExtend();
     extend.SetPowerLevel(0);
-    foreach (var skill in extend.all_skills.ToArray()) extend.ForgetSkillV3(skill);
+    foreach (var skill in extend.all_skills.ToArray()) extend.ForgetSkill(skill);
     units.Add(actor);
     return actor;
 }
@@ -94,10 +94,10 @@ Check(tiered.Total > beforeExtreme.Total && tiered.Details.Contains("境界减�
 Check(ConsistentCreaturePowerTop.CalculatePower(plain) == ConsistentCreaturePowerTop.CalculatePower(cultured),
     "Changing the layer alone does not change the old panel formula.");
 
-var projectile = Cultiway.ModClass.I.SkillV3.SkillLib.list.First(asset => asset.CanBeLearned &&
-    asset.Animations.Count > 0 && asset.DealsBaseDamage && asset.ImpactProfile.Kind == SkillImpactKind.Projectile &&
-    asset.UseProfile.TargetRelation.ToString() == "Hostile" && asset.ImpactProfile.DamageMultiplier > 0.5f);
-var spell = new SkillContainerBuilder(projectile).UseAnimation(0)
+var projectile = Cultiway.ModClass.I.SkillServices.SkillLib.get("v4.fireball");
+Check(projectile.CanBeLearned && projectile.DealsBaseDamage && projectile.ImpactProfile.Kind == SkillImpactKind.Projectile &&
+    projectile.UseProfile.TargetRelation.ToString() == "Hostile", "The test spell is a learnable hostile projectile.");
+var spell = new SkillContainerBuilder(projectile)
     .UseCastResources(SkillCastResourceRequirement.Single(SkillCastResources.Wakan)).Build(SkillContainerBuildMode.RuleOnly);
 float WakanPerCast(Actor actor) => SkillCastCost.CalculateStepDemand(spell) *
     Mathf.Sqrt(SkillEffectRadius.ResolveCasterGrowth(actor.GetExtend(), spell));
@@ -105,7 +105,7 @@ foreach (var (actor, factor) in new[] { (littleMana, 1.05f), (ampleMana, 20f) })
 {
     var extend = actor.GetExtend();
     extend.AddComponent(new Xian { level = 0, wakan = 0 });
-    extend.LearnSkillV3(spell);
+    extend.LearnSkill(spell);
     Stats(actor);
     actor.stats[BaseStatses.MaxWakan.id] = WakanPerCast(actor) * factor;
 }

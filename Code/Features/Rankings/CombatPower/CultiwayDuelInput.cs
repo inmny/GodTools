@@ -19,28 +19,30 @@ internal sealed class CultiwayDuelInput
     internal CultiwayDuelInput(Assembly assembly)
     {
         Type Find(string name) => assembly.GetType("Cultiway." + name, true);
-        Type service = Find("Core.SkillLibV3.ActiveAbilities.ActiveAbilityService");
-        Type handle = Find("Core.SkillLibV3.ActiveAbilities.ActiveAbilityHandle");
+        string skills = assembly.GetType("Cultiway.Core.Skills.ActiveAbilities.ActiveAbilityService") != null
+            ? "Core.Skills." : "Core.SkillLibV3.";
+        Type service = Find(skills + "ActiveAbilities.ActiveAbilityService");
+        Type handle = Find(skills + "ActiveAbilities.ActiveAbilityHandle");
         Type entity = handle.GetField("Source").FieldType;
         handlesType = typeof(List<>).MakeGenericType(handle);
         getExtend = Find("Utils.Extension.ActorTools").GetMethod("TryGetExtend");
         getLevel = Find("Core.ActorExtend").GetMethod("GetPowerLevel");
-        collect = service.GetMethod("Collect");
+        collect = service.GetMethod("Inspect", BindingFlags.Static | BindingFlags.NonPublic) ?? service.GetMethod("Collect");
         channels = service.GetMethod("GetChannels");
         range = service.GetMethod("ResolveRange");
-        resolveResource = Find("Core.SkillLibV3.SkillCastResourceResolver").GetMethod("Resolve");
-        quote = Find("Core.SkillLibV3.SkillCastPayment").GetMethod("Quote");
-        demand = Find("Core.SkillLibV3.SkillCastCost").GetMethod("CalculateStepDemand");
-        growth = Find("Core.SkillLibV3.Utils.SkillEffectRadius").GetMethod("ResolveCasterGrowth");
-        requirements = Find("Core.SkillLibV3.SkillCastRequirements").GetMethod("Check");
-        var fundingType = Find("Core.SkillLibV3.SkillCastFundingSource");
+        resolveResource = Find(skills + "SkillCastResourceResolver").GetMethod("Resolve");
+        quote = Find(skills + "SkillCastPayment").GetMethod("Quote");
+        demand = Find(skills + "SkillCastCost").GetMethod("CalculateStepDemand");
+        growth = Find(skills + "Utils.SkillEffectRadius").GetMethod("ResolveCasterGrowth");
+        requirements = Find(skills + "SkillCastRequirements").GetMethod("Check");
+        var fundingType = Find(skills + "SkillCastFundingSource");
         casterFunding = Enum.Parse(fundingType, "CasterResources");
         itemFunding = Enum.Parse(fundingType, "Prepaid");
         var tryRead = entity.GetMethod("TryGetComponent");
-        skillComponent = tryRead.MakeGenericMethod(Find("Core.SkillLibV3.Components.SkillContainer"));
+        skillComponent = tryRead.MakeGenericMethod(Find(skills + "Components.SkillContainer"));
         talismanComponent = tryRead.MakeGenericMethod(Find("Content.Components.Talisman"));
         scrollComponent = tryRead.MakeGenericMethod(Find("Content.Components.MagicScroll"));
-        learnedStrength = Convert.ToDouble(Find("Core.SkillLibV3.Components.SkillContext").GetField("DefaultStrength").GetRawConstantValue());
+        learnedStrength = Convert.ToDouble(Find(skills + "Components.SkillContext").GetField("DefaultStrength").GetRawConstantValue());
     }
 
     internal void Read(Actor actor, DuelFighter fighter, List<string> details)
@@ -78,7 +80,7 @@ internal sealed class CultiwayDuelInput
             _ => null
         };
         bool consumable = payload != null;
-        if (!consumable && provider != "core.learned_skill") return false;
+        if (!consumable && provider is not ("core.learned_skill" or "content.learned_spell_v4")) return false;
         object skill = consumable ? Member(payload, "SkillContainer") : source;
         object asset = Member(Component(skillComponent, skill), "Asset");
         var impact = Member(asset, "ImpactProfile");
