@@ -8,6 +8,7 @@ using NeoModLoader;
 using NeoModLoader.api;
 using Newtonsoft.Json;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace GodTools.Features.Rankings;
 
@@ -144,6 +145,12 @@ public sealed class RankingSource<T>
     public Func<T, string> Key { get; set; }
     public Func<T, string> Name { get; set; }
     public Func<T, Sprite> Icon { get; set; }
+    /// <summary>Once per evaluation, return a key predicate for the ranking scope, or null for all keys.</summary>
+    public Func<RankingQueryContext, Predicate<string>> PrepareRows { get; set; }
+    /// <summary>Set the sprite of a visible icon by row key. Actor, banner and saved portraits take precedence.</summary>
+    public Action<string, Image> BindPortrait { get; set; }
+    /// <summary>Release the previous custom binding before a pooled icon is reused or removed.</summary>
+    public Action<Image> UnbindPortrait { get; set; }
     internal Func<T, Sprite> SavedPortrait { get; set; }
     internal Func<string, CreatureSavedList.SavedActorPacket> SavedCreature { get; set; }
     public Func<string, Actor> ActorPortrait { get; set; }
@@ -199,13 +206,16 @@ public sealed class RankingGroup
 public sealed class RankingRowLayout
 {
     public bool ShowPortrait { get; set; } = true;
+    /// <summary>Static and custom icon frame. Null inherits the board default, then true.</summary>
+    public bool? ShowPortraitFrame { get; set; }
     public bool ShowRank { get; set; } = true;
     public bool FillColumns { get; set; } = true;
 
-    internal RankingRowLayout Copy() => new() { ShowPortrait = ShowPortrait, ShowRank = ShowRank, FillColumns = FillColumns };
+    internal RankingRowLayout Copy() => (RankingRowLayout)MemberwiseClone();
 
     internal static bool Same(RankingRowLayout left, RankingRowLayout right) =>
         (left?.ShowPortrait ?? true) == (right?.ShowPortrait ?? true) &&
+        left?.ShowPortraitFrame == right?.ShowPortraitFrame &&
         (left?.ShowRank ?? true) == (right?.ShowRank ?? true) &&
         (left?.FillColumns ?? true) == (right?.FillColumns ?? true);
 }
@@ -237,6 +247,9 @@ public static class RankingRegistry
         internal Func<object, string> Key;
         internal Func<object, string> Name;
         internal Func<object, Sprite> Icon;
+        internal Func<RankingQueryContext, Predicate<string>> PrepareRows;
+        internal Action<string, Image> BindPortrait;
+        internal Action<Image> UnbindPortrait;
         internal Func<object, Sprite> SavedPortrait;
         internal Func<string, CreatureSavedList.SavedActorPacket> SavedCreature;
         internal Func<string, Actor> ActorPortrait;
@@ -425,7 +438,7 @@ public static class RankingRegistry
         return Add(Groups, definition.ID, new RankingGroup
         {
             ID = definition.ID, Name = definition.Name, Order = definition.Order
-        }, definition.Owner, Assembly.GetCallingAssembly());
+        }, definition.Owner, definition.Owner == null ? Assembly.GetCallingAssembly() : null);
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)]
@@ -443,17 +456,20 @@ public static class RankingRegistry
             Type = typeof(T), Read = () => read().Select(item => (object)item),
             Key = item => key((T)item), Name = item => name((T)item),
             Icon = item => icon?.Invoke((T)item),
+            PrepareRows = definition.PrepareRows,
+            BindPortrait = definition.BindPortrait,
+            UnbindPortrait = definition.UnbindPortrait,
             SavedPortrait = portrait == null ? null : item => portrait((T)item),
             SavedCreature = definition.SavedCreature,
             ActorPortrait = definition.ActorPortrait,
             MetaPortrait = definition.MetaPortrait,
             Inspect = definition.Inspect, CanInspect = definition.CanInspect, Locate = definition.Locate, Place = definition.Place
-        }, definition.Owner, Assembly.GetCallingAssembly());
+        }, definition.Owner, definition.Owner == null ? Assembly.GetCallingAssembly() : null);
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)]
     public static bool RegisterField<T>(string sourceID, RankingField<T> definition) =>
-        RegisterField(sourceID, definition, Assembly.GetCallingAssembly());
+        RegisterField(sourceID, definition, definition?.Owner == null ? Assembly.GetCallingAssembly() : null);
 
     internal static bool RegisterField<T>(string sourceID, RankingField<T> definition, Assembly registrar)
     {
@@ -513,7 +529,7 @@ public static class RankingRegistry
             Columns = definition.Columns?.Where(IsID).Distinct().ToArray() ?? Array.Empty<string>(),
             RowLayout = definition.RowLayout?.Copy() ?? new RankingRowLayout(),
             DefaultSort = definition.DefaultSort, Ascending = definition.Ascending, Available = definition.Available
-        }, definition.Owner, Assembly.GetCallingAssembly());
+        }, definition.Owner, definition.Owner == null ? Assembly.GetCallingAssembly() : null);
     }
 
     internal static Source GetSource(string id) => id == null ? null : Sources.GetValueOrDefault(id);

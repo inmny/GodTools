@@ -6,6 +6,25 @@ using UnityEngine;
 
 namespace GodTools.Features.Rankings;
 
+/// <summary>Read-only query inputs. Full boolean expressions are evaluated by GodTools.</summary>
+public sealed class RankingQueryContext
+{
+    public string BoardID { get; }
+    public IReadOnlyList<(string Field, RankingOperator Operator, string Value)> Conditions { get; }
+    public IReadOnlyList<(string Field, RankingOperator Operator, string Value)> DisplayConditions { get; }
+
+    internal RankingQueryContext(RankingPreset view)
+    {
+        BoardID = view.BoardID;
+        Conditions = Terms(view.Conditions);
+        DisplayConditions = Terms(view.DisplayConditions);
+    }
+
+    private static IReadOnlyList<(string, RankingOperator, string)> Terms(IEnumerable<RankingToken> tokens) =>
+        Array.AsReadOnly(tokens.Where(t => t.Symbol == RankingSymbol.Value)
+            .Select(t => (t.Condition.Field, t.Condition.Operator, t.Condition.Value)).ToArray());
+}
+
 public sealed class RankingSort
 {
     public string Field;
@@ -125,7 +144,10 @@ internal static class RankingQuery
         snapshot = null;
         if (!RankingConditions.TryCompile(view.Conditions, data.Source, out var scope, out invalid, data.OrderOf) ||
             !RankingConditions.TryCompile(view.DisplayConditions, data.Source, out var display, out invalid, data.OrderOf)) return false;
-        var scopeRows = data.Rows.Where(row => scope(row.Values)).Select(row => row.CopyForRanking()).ToList();
+        // Leave the capture intact for filter options, other presets and future evaluations.
+        var include = data.Source.PrepareRows?.Invoke(new RankingQueryContext(view));
+        var scopeRows = data.Rows.Where(row => (include == null || include(row.Key)) && scope(row.Values))
+            .Select(row => row.CopyForRanking()).ToList();
         Sort(scopeRows, view.Sort, data.Source);
         snapshot = new RankingSnapshot
         {

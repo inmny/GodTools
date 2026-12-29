@@ -86,6 +86,14 @@ public partial class WindowRankings : AbstractWideWindow<WindowRankings>
         internal Text Name;
         internal Image Icon;
         internal Image IconFrame;
+        internal Action<Image> UnbindPortrait;
+
+        internal void ReleasePortrait()
+        {
+            UnbindPortrait?.Invoke(Icon);
+            UnbindPortrait = null;
+        }
+
         internal RectTransform Portrait;
         internal UiUnitAvatarElement Avatar;
         internal Image AvatarFrame;
@@ -240,6 +248,12 @@ public partial class WindowRankings : AbstractWideWindow<WindowRankings>
     }
 
     private int _fallbackRevision;
+
+    public override void OnNormalDisable()
+    {
+        foreach (var line in _pool) line.ReleasePortrait();
+        base.OnNormalDisable();
+    }
 
     public override void OnNormalEnable()
     {
@@ -403,6 +417,8 @@ public partial class WindowRankings : AbstractWideWindow<WindowRankings>
         if (_panel != null) { _panel.gameObject.SetActive(false); Destroy(_panel.gameObject); }
         _panel = Rect("RankingPanel", _content, width, 0, 0, 0);
         _lineIndex = 0;
+        if (page != Page.Table)
+            foreach (var line in _pool) line.ReleasePortrait();
         _list.gameObject.SetActive(page == Page.Table);
         _firstRow = -1;
         DrawNavigation();
@@ -700,6 +716,7 @@ public partial class WindowRankings : AbstractWideWindow<WindowRankings>
         for (int i = 0; i < _pool.Count; i++)
         {
             var line = _pool[i];
+            line.ReleasePortrait();
             line.Root.gameObject.SetActive(i < length);
             if (i >= length) continue;
             var entry = line.Entry = _rows[first + i];
@@ -896,11 +913,17 @@ public partial class WindowRankings : AbstractWideWindow<WindowRankings>
             FrameActor(line.Avatar.avatarLoader);
         }
         bool showBanner = BindBanner(line, showActor ? null : meta);
-        line.IconFrame.enabled = !showActor && !showBanner;
+        bool showIcon = !showActor && !showBanner;
+        line.IconFrame.enabled = showIcon && (_view.RowLayout.ShowPortraitFrame ?? _board.RowLayout.ShowPortraitFrame ?? true);
         line.IconFrame.overrideSprite = saved && entry.Rank is >= 1 and <= 3 ? _podiumFrames[entry.Rank - 1] : null;
         line.Icon.sprite = entry.SavedPortrait ?? entry.Icon;
         line.Icon.rectTransform.sizeDelta = saved ? new Vector2(23, 21) : new Vector2(30, 29);
-        line.Icon.enabled = !showActor && !showBanner && line.Icon.sprite != null;
+        if (showIcon && !saved && _source.BindPortrait != null)
+        {
+            line.UnbindPortrait = _source.UnbindPortrait;
+            _source.BindPortrait(entry.Key, line.Icon);
+        }
+        line.Icon.enabled = showIcon && line.Icon.sprite != null;
     }
 
     private static bool BindBanner(Line line, NanoObject item)
